@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>马原前四章 · 选择题自测</title>
+<style>
+:root{
+  --ink:#1d2539; --sub:#5c667a; --card:#ffffff; --bg:#eef1f7;
+  --accent:#2f4f8f; --accent-2:#4a6cc3; --gold:#c9a227;
+  --ok:#1f8a4c; --ok-bg:#e7f5ec; --bad:#b02a37; --bad-bg:#fdecee;
+  --line:#e3e8f0; --radius:14px;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+html,body{height:100%;}
+body{
+  font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+  background:linear-gradient(180deg,#eef1f7 0%,#e6eaf4 100%);
+  color:var(--ink); line-height:1.6; padding:24px 16px 60px;
+}
+.wrap{max-width:760px; margin:0 auto;}
+header.top{ text-align:center; margin-bottom:22px; }
+header.top .badge{
+  display:inline-block; font-size:12px; letter-spacing:2px; color:var(--accent);
+  border:1px solid var(--accent); border-radius:999px; padding:4px 14px; margin-bottom:10px;
+  background:#fff;
+}
+header.top h1{font-size:26px; font-weight:700;}
+header.top p.sub{color:var(--sub); font-size:13px; margin-top:6px;}
+.view{display:none;}
+.view.active{display:block;}
+
+.sec-title{font-size:14px; font-weight:700; color:var(--sub); margin:22px 0 10px; letter-spacing:1px;}
+.grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px;}
+.ch-card{
+  background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+  padding:16px 18px; cursor:pointer; transition:transform .12s ease, box-shadow .12s ease;
+  box-shadow:0 1px 3px rgba(20,30,60,.05);
+}
+.ch-card:hover{transform:translateY(-2px); box-shadow:0 6px 16px rgba(20,30,60,.10);}
+.ch-card .name{font-weight:700; font-size:15px; margin-bottom:4px;}
+.ch-card .desc{font-size:12px; color:var(--sub);}
+.ch-card .count{display:inline-block; margin-top:10px; font-size:12px; color:var(--accent);
+  background:#edf1fa; border-radius:999px; padding:2px 10px;}
+.mode-row{display:flex; gap:10px; flex-wrap:wrap;}
+.mode-btn{
+  flex:1; min-width:150px; background:var(--card); border:1.5px solid var(--line);
+  border-radius:var(--radius); padding:14px 16px; cursor:pointer; text-align:left;
+  transition:border-color .12s ease, box-shadow .12s ease;
+}
+.mode-btn:hover{border-color:var(--accent-2); box-shadow:0 4px 12px rgba(20,30,60,.08);}
+.mode-btn .t{font-weight:700; font-size:14px;}
+.mode-btn .d{font-size:12px; color:var(--sub); margin-top:2px;}
+.mode-btn.empty .t{color:var(--sub);}
+.note{font-size:12px; color:var(--sub); margin-top:14px;}
+
+.quiz-head{display:flex; align-items:center; gap:12px; margin-bottom:14px; flex-wrap:wrap;}
+.quiz-head .meta{flex:1; font-size:13px; color:var(--sub);}
+.quiz-head .meta b{color:var(--ink);}
+.progress{height:8px; background:#dde3ee; border-radius:999px; overflow:hidden; margin-bottom:18px;}
+.progress i{display:block; height:100%; width:0%; background:linear-gradient(90deg,var(--accent-2),var(--accent)); border-radius:999px; transition:width .25s ease;}
+.q-card{
+  background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+  padding:22px 24px; box-shadow:0 2px 8px rgba(20,30,60,.06);
+}
+.q-tag{font-size:12px; color:var(--accent); background:#edf1fa; border-radius:999px;
+  display:inline-block; padding:2px 10px; margin-bottom:12px;}
+.q-stem{font-size:16px; font-weight:600; margin-bottom:16px;}
+.opt{
+  display:flex; align-items:flex-start; gap:10px; width:100%; text-align:left;
+  background:#f8f9fc; border:1.5px solid var(--line); border-radius:10px;
+  padding:11px 14px; margin-bottom:9px; cursor:pointer; font-size:14px;
+  transition:border-color .1s ease, background .1s ease; color:var(--ink);
+}
+.opt:hover{border-color:var(--accent-2);}
+.opt .k{flex:none; width:26px; height:26px; border-radius:50%; background:#e4e9f4; color:var(--accent);
+  display:flex; align-items:center; justify-content:center; font-weight:700; font-size:13px;}
+.opt.sel{border-color:var(--accent-2); background:#edf2fc;}
+.opt.sel .k{background:var(--accent-2); color:#fff;}
+.opt.ok{border-color:var(--ok); background:var(--ok-bg);}
+.opt.ok .k{background:var(--ok); color:#fff;}
+.opt.no{border-color:var(--bad); background:var(--bad-bg);}
+.opt.no .k{background:var(--bad); color:#fff;}
+.opt.lock{cursor:default;}
+.act{display:flex; gap:10px; margin-top:18px;}
+.btn{
+  border:none; border-radius:10px; padding:11px 20px; font-size:14px; font-weight:600; cursor:pointer;
+  font-family:inherit;
+}
+.btn-primary{background:var(--accent); color:#fff; flex:1;}
+.btn-primary:hover{background:var(--accent-2);}
+.btn-ghost{background:#e8ecf4; color:var(--accent);}
+.btn-ghost:hover{background:#dce3f0;}
+.btn-mini{padding:5px 12px; font-size:12px; border-radius:8px; background:#e8ecf4; color:var(--accent);
+  border:none; cursor:pointer; font-family:inherit;}
+.btn-mini:hover{background:#dce3f0;}
+.btn-mini.danger{background:var(--bad-bg); color:var(--bad);}
+.btn-mini.danger:hover{background:#f8d5da;}
+.fb{margin-top:16px; border-radius:10px; padding:14px 16px; font-size:14px; display:none;}
+.fb.show{display:block;}
+.fb.ok{background:var(--ok-bg); border:1px solid #bfe5cd;}
+.fb.bad{background:var(--bad-bg); border:1px solid #f2c3c8;}
+.fb .hd{font-weight:700; margin-bottom:4px;}
+.fb .ex{color:#333e55;}
+
+.res-card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+  padding:26px; box-shadow:0 2px 8px rgba(20,30,60,.06); text-align:center;}
+.ring{width:150px; height:150px; margin:6px auto 14px; position:relative;}
+.ring svg{transform:rotate(-90deg);}
+.ring .val{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;}
+.ring .val b{font-size:34px;}
+.ring .val span{font-size:12px; color:var(--sub);}
+.res-score{font-size:15px; margin-bottom:6px;}
+.advice{display:inline-block; margin-top:10px; font-size:13px; background:#f3f6fb; border:1px solid var(--line);
+  border-radius:999px; padding:6px 16px; color:var(--sub);}
+.wrong-list{margin-top:22px; text-align:left;}
+.wrong-list h3{font-size:14px; margin-bottom:10px; color:var(--sub);}
+.w-item{border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin-bottom:8px; background:#fafbfe;}
+.w-item .qq{font-size:13px; font-weight:600;}
+.w-item .mm{font-size:12px; color:var(--sub); margin-top:4px;}
+.w-item .mm .y{color:var(--bad);}
+.w-item .mm .n{color:var(--ok);}
+.w-item .ex{margin-top:6px; font-size:13px; color:#333e55; background:#f3f6fb; border-radius:8px; padding:8px 10px;}
+.wb-ch{margin:18px 0 8px; font-size:13px; color:var(--accent); font-weight:700;}
+.wb-acts{display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;}
+footer{text-align:center; font-size:12px; color:#9aa3b5; margin-top:26px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <span class="badge">马克思主义基本原理 · 前四章</span>
+    <h1>选择题自测</h1>
+    <p class="sub">题库源自《笔记3-知识点总结-23级》· 共 80 题 · 答错自动收录错题集，重练答对自动移出</p>
+  </header>
+
+  <div id="homeView" class="view active">
+    <div class="sec-title">按章节测试</div>
+    <div class="grid" id="chGrid"></div>
+
+    <div class="sec-title">模式</div>
+    <div class="mode-row">
+      <div class="mode-btn" onclick="startAll()">
+        <div class="t">🎲 全章混合</div>
+        <div class="d">5 章全部题目随机抽取，检验整体掌握</div>
+      </div>
+      <div class="mode-btn" id="wbCard" onclick="showWrongBook()">
+        <div class="t">📕 错题集</div>
+        <div class="d" id="wbCount"></div>
+      </div>
+    </div>
+    <p class="note">作答规则：一次一题，乱序出题，提交后即时判分并显示解析；答错的题自动进入错题集，重练答对后自动移出。</p>
+  </div>
+
+  <div id="quizView" class="view">
+    <div class="quiz-head">
+      <div class="meta" id="quizMeta"></div>
+      <div><b id="scoreNow">答对 0 / 0</b> · <span id="counter">第 1 / 0 题</span></div>
+    </div>
+    <div class="progress"><i id="progressBar"></i></div>
+    <div class="q-card">
+      <span class="q-tag" id="qTag"></span>
+      <div class="q-stem" id="qStem"></div>
+      <div id="opts"></div>
+      <div class="act">
+        <button class="btn btn-primary" id="submitBtn" onclick="submit()">提交答案</button>
+        <button class="btn btn-ghost" id="nextBtn" onclick="next()" style="display:none">下一题 →</button>
+      </div>
+      <div class="fb" id="fb"></div>
+    </div>
+  </div>
+
+  <div id="resultView" class="view">
+    <div class="res-card">
+      <div class="ring">
+        <svg width="150" height="150">
+          <circle cx="75" cy="75" r="54" fill="none" stroke="#e3e8f0" stroke-width="12"/>
+          <circle id="ringFg" cx="75" cy="75" r="54" fill="none" stroke="#2f4f8f" stroke-width="12"
+                  stroke-linecap="round" stroke-dasharray="0 339"/>
+        </svg>
+        <div class="val" id="ringVal"></div>
+      </div>
+      <div class="res-score" id="resScore"></div>
+      <div><span class="advice" id="resAdvice"></span></div>
+      <div class="act">
+        <button class="btn btn-primary" onclick="again()">再来一轮</button>
+        <button class="btn btn-ghost" onclick="startWrong()">错题重练</button>
+        <button class="btn btn-ghost" onclick="goHome()">返回首页</button>
+      </div>
+    </div>
+    <div class="wrong-list" id="wrongList" style="display:none">
+      <h3>本轮错题回顾</h3>
+      <div id="wrongItems"></div>
+    </div>
+  </div>
+
+  <div id="wrongbookView" class="view">
+    <div class="quiz-head">
+      <div class="meta"><b>📕 错题集</b> · <span id="wbSummary"></span></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-ghost" onclick="startWrong()">全部重练</button>
+        <button class="btn btn-ghost" onclick="goHome()">返回</button>
+      </div>
+    </div>
+    <div id="wbEmpty" class="note" style="display:none">🎉 错题集是空的！答错的题会自动收录到这里，重练答对后自动移出。</div>
+    <div id="wbItems"></div>
+    <div class="act" style="max-width:320px;margin:0 auto">
+      <button class="btn btn-ghost" onclick="clearAllWrong()">🗑 清空全部错题</button>
+    </div>
+  </div>
+
+  <footer>由笔记《笔记3-知识点总结-23级》前四章生成 · 数据保存在本机浏览器，不联网</footer>
+</div>
+<script>
+
+const BANK = [{"title": "绪论", "subtitle": "马克思主义的产生、特征与著作", "questions": [{"id": "ch0-xulun-1", "section": "绪论", "q": "马克思主义的奋斗目标和历史使命是", "options": ["建立无产阶级专政", "以无产阶级的解放和全人类的解放为己任，实现人的自由而全面发展", "推翻一切私有制", "实现生产资料的公有制"], "answer": 1, "explain": "马克思主义以无产阶级的解放和全人类的解放为己任，实现人的自由而全面发展。"}, {"id": "ch0-xulun-2", "section": "绪论", "q": "马克思主义的三个理论来源是", "options": ["德国古典哲学、英国古典政治经济学、英法空想社会主义", "德国古典哲学、法国启蒙思想、英国经验主义", "英国古典政治经济学、法国空想社会主义、德国古典哲学中的宗教哲学", "古希腊哲学、德国古典哲学、英国古典政治经济学"], "answer": 0, "explain": "理论来源为德国古典哲学（辩证法）、英国古典政治经济学（劳动创造价值）、英法空想社会主义（批判资本主义、展望新社会）。"}, {"id": "ch0-xulun-3", "section": "绪论", "q": "马克思主义哲学直接继承的黑格尔哲学的\"合理内核\"是", "options": ["唯物主义", "辩证法", "可知论", "历史观"], "answer": 1, "explain": "黑格尔（唯心主义）的合理内核是辩证法；费尔巴哈（旧唯物主义）的基本内核是唯物主义。"}, {"id": "ch0-xulun-4", "section": "绪论", "q": "马克思主义产生的自然科学前提是", "options": ["牛顿力学、相对论、量子力学", "细胞学说、能量守恒与转化定律、生物进化论", "万有引力定律、元素周期表、微生物学", "太阳中心说、血液循环学说、光学理论"], "answer": 1, "explain": "三大发现——细胞学说、能量守恒与转化定律、生物进化论是马克思主义产生的自然科学前提。"}, {"id": "ch0-xulun-5", "section": "绪论", "q": "马克思主义的基本特征是", "options": ["阶级性与实践性相统一", "科学性与革命性相统一", "理论性与批判性相统一", "继承性与创新性相统一"], "answer": 1, "explain": "马克思主义的基本特征是科学性与革命性相统一。"}, {"id": "ch0-xulun-6", "section": "绪论", "q": "马克思主义的本质属性是", "options": ["科学性", "革命性", "人民性", "实践性"], "answer": 2, "explain": "马克思主义的本质属性是人民性。"}, {"id": "ch0-xulun-7", "section": "绪论", "q": "首次系统阐述历史唯物主义基本观点、实现历史观的伟大变革的著作是", "options": ["《神圣家族》", "《德意志意识形态》", "《共产党宣言》", "《资本论》"], "answer": 1, "explain": "《德意志意识形态》首次系统阐述历史唯物主义的基本观点，实现历史观的伟大变革。"}, {"id": "ch0-xulun-8", "section": "绪论", "q": "《共产党宣言》的历史意义是", "options": ["马克思、恩格斯第一本合著著作", "世界上第一个无产阶级政党的党纲，标志着马克思主义的公开问世", "首次提出剩余价值理论", "系统阐述辩证唯物主义认识论"], "answer": 1, "explain": "《共产党宣言》1848年2月发表，是世界上第一个无产阶级政党的党纲，标志着马克思主义的公开问世。"}, {"id": "ch0-xulun-9", "section": "绪论", "q": "马克思、恩格斯合著的第一本著作是", "options": ["《神圣家族》", "《德意志意识形态》", "《共产党宣言》", "《关于费尔巴哈的提纲》"], "answer": 0, "explain": "《神圣家族》是马克思、恩格斯的第一本合著著作。"}]}, {"title": "第一章 世界的物质性", "subtitle": "哲学基本问题 · 物质与意识 · 唯物辩证法", "questions": [{"id": "ch1-world-materiality-1", "section": "第一章 世界的物质性", "q": "哲学的基本问题是", "options": ["运动和静止的关系问题", "物质和意识的关系问题", "理论和实践的关系问题", "认识和实践的关系问题"], "answer": 1, "explain": "哲学基本问题是存在和思维（物质和意识）的关系问题，据此划分唯物主义和唯心主义。"}, {"id": "ch1-world-materiality-2", "section": "第一章 世界的物质性", "q": "物质的唯一特性是", "options": ["运动性", "客观实在性", "可知性", "永恒性"], "answer": 1, "explain": "物质是标志客观实在的哲学范畴，物质的唯一特性是客观实在性。"}, {"id": "ch1-world-materiality-3", "section": "第一章 世界的物质性", "q": "物质的根本属性（存在方式）是", "options": ["运动", "时间", "空间", "意识"], "answer": 0, "explain": "物质的根本属性是运动；离开物质的运动和离开运动的物质都是不存在的。"}, {"id": "ch1-world-materiality-4", "section": "第一章 世界的物质性", "q": "\"物质是运动的，运动是物质的运动\"，认为存在\"没有物质的运动\"的错误观点属于", "options": ["形而上学", "唯心主义", "相对主义诡辩论", "形而上学不变论"], "answer": 1, "explain": "错误思想中：形而上学认为物质静止（否认运动）；唯心主义认为没有物质的运动。"}, {"id": "ch1-world-materiality-5", "section": "第一章 世界的物质性", "q": "时间的特点是", "options": ["三维性", "一维性", "绝对性", "客观性"], "answer": 1, "explain": "时间是物质运动的持续性、顺序性，特点是一维性；空间的特点是三维性。"}, {"id": "ch1-world-materiality-6", "section": "第一章 世界的物质性", "q": "意识的本质是", "options": ["人脑的分泌物", "人脑的机能和属性，是客观世界的主观映象", "独立于物质的特殊实体", "大脑的生理活动本身"], "answer": 1, "explain": "意识是人脑的机能和属性，是客观世界的主观映象；内容上客观、形式上主观。"}, {"id": "ch1-world-materiality-7", "section": "第一章 世界的物质性", "q": "在意识的产生过程中起决定性作用的是", "options": ["自然界的发展", "劳动", "语言", "大脑的进化"], "answer": 1, "explain": "意识是社会历史发展的产物，其中劳动起决定性作用。"}, {"id": "ch1-world-materiality-8", "section": "第一章 世界的物质性", "q": "世界的物质统一性原理要求我们的方法论是", "options": ["一切从实际出发", "具体问题具体分析", "坚持适度原则", "一分为二看问题"], "answer": 0, "explain": "世界统一于物质，方法论即一切从实际出发。"}, {"id": "ch1-world-materiality-9", "section": "第一章 世界的物质性", "q": "下列属于联系的特点的是", "options": ["客观性、普遍性、多样性、条件性", "客观性、绝对性、相对性、条件性", "普遍性、特殊性、多样性、历史性", "客观性、普遍性、永恒性、无限性"], "answer": 0, "explain": "联系的特点：客观性、普遍性、多样性、条件性。"}, {"id": "ch1-world-materiality-10", "section": "第一章 世界的物质性", "q": "发展的实质是", "options": ["事物的量变过程", "新事物的产生和旧事物的灭亡", "事物数量的增减", "矛盾双方的调和"], "answer": 1, "explain": "发展是事物变化中前进的、上升的运动，其实质是新事物的产生和旧事物的灭亡。"}, {"id": "ch1-world-materiality-11", "section": "第一章 世界的物质性", "q": "唯物辩证法的实质和核心是", "options": ["否定之否定规律", "对立统一规律", "量变质变规律", "普遍联系规律"], "answer": 1, "explain": "对立统一规律（矛盾规律）是唯物辩证法的实质和核心，从根本上回答了事物为什么会发展的问题。"}, {"id": "ch1-world-materiality-12", "section": "第一章 世界的物质性", "q": "关于矛盾同一性和斗争性，下列说法正确的是", "options": ["同一性是无条件的、绝对的；斗争性是有条件的、相对的", "同一性是有条件的、相对的；斗争性是无条件的、绝对的", "二者都是无条件的、绝对的", "二者都是有条件的、相对的"], "answer": 1, "explain": "同一性是有条件的、相对的；斗争性是无条件的、绝对的；二者结合构成矛盾运动，推动事物发展。"}, {"id": "ch1-world-materiality-13", "section": "第一章 世界的物质性", "q": "\"两点论\"和\"重点论\"相统一的方法论依据是", "options": ["矛盾的普遍性和特殊性关系", "主要矛盾和次要矛盾、矛盾的主要方面和次要方面关系", "量变和质变关系", "内因和外因关系"], "answer": 1, "explain": "坚持\"两点论\"和\"重点论\"的统一，对应主要矛盾/次要矛盾、矛盾的主要方面/次要方面。"}, {"id": "ch1-world-materiality-14", "section": "第一章 世界的物质性", "q": "保持事物质的稳定性的数量界限（范围、限度）是", "options": ["质", "量", "度", "关节点"], "answer": 2, "explain": "度是保持事物质稳定性的数量界限，超过度的范围事物就转换为其他事物。"}, {"id": "ch1-world-materiality-15", "section": "第一章 世界的物质性", "q": "只承认质变、否认量变的错误思想是", "options": ["庸俗进化论", "激变论", "循环论", "直线论"], "answer": 1, "explain": "错误思想：激变论只承认质变；庸俗进化论只承认量变。"}, {"id": "ch1-world-materiality-16", "section": "第一章 世界的物质性", "q": "否定之否定规律揭示的事物发展总趋势是", "options": ["直线前进", "循环往复", "波浪式前进或螺旋式上升", "原地踏步"], "answer": 2, "explain": "事物发展呈现周期性，不同周期交替使事物发展呈波浪式前进或螺旋式上升的总趋势；错误思想为循环论、直线论。"}, {"id": "ch1-world-materiality-17", "section": "第一章 世界的物质性", "q": "辩证否定的实质是", "options": ["彻底抛弃旧事物", "新事物对旧事物既批判又继承，既克服消极因素又保留积极因素", "对旧事物的全盘肯定", "新旧事物的简单循环"], "answer": 1, "explain": "辩证否定的实质是新事物对旧事物既批判又继承，既克服其消极因素又保留其积极因素。"}, {"id": "ch1-world-materiality-18", "section": "第一章 世界的物质性", "q": "揭示事物内在联系和外在表现的一对范畴是", "options": ["内容与形式", "本质与现象", "原因与结果", "必然与偶然"], "answer": 1, "explain": "本质与现象揭示事物内在联系和外在表现：本质是根本性质，现象是本质的外在表现。"}, {"id": "ch1-world-materiality-19", "section": "第一章 世界的物质性", "q": "揭示事物引起和被引起关系的一对范畴是", "options": ["原因与结果", "现实与可能", "内容与形式", "本质与现象"], "answer": 0, "explain": "原因与结果揭示事物引起和被引起的关系；因果联系是普遍客观存在的。"}]}, {"title": "第二章 实践与认识的规律", "subtitle": "科学实践观 · 认识的本质与规律 · 真理与价值", "questions": [{"id": "ch2-practice-knowledge-1", "section": "第二章 实践与认识的规律", "q": "实践是指", "options": ["人类能动地改造世界的社会性物质活动", "人们认识世界的思维活动", "人类的一切活动", "动物的本能活动"], "answer": 0, "explain": "实践是人类能动地改造世界的社会性物质活动，具有直接现实性。"}, {"id": "ch2-practice-knowledge-2", "section": "第二章 实践与认识的规律", "q": "实践的基本特征包括", "options": ["客观实在性、自觉能动性、社会历史性", "主观性、能动性、历史性", "客观性、抽象性、物质性", "直接性、间接性、现实性"], "answer": 0, "explain": "实践的特征：客观实在性（物质性）、自觉能动性、社会历史性。"}, {"id": "ch2-practice-knowledge-3", "section": "第二章 实践与认识的规律", "q": "在实践的基本形式中，最基本的实践形式是", "options": ["科学文化实践", "社会政治实践", "物质生产实践", "虚拟实践"], "answer": 2, "explain": "物质生产实践是人类最基本的实践活动，是其他一切实践的基础。"}, {"id": "ch2-practice-knowledge-4", "section": "第二章 实践与认识的规律", "q": "实践对认识的决定作用表现在", "options": ["实践是认识的来源、动力、目的和检验真理的唯一标准", "认识先于实践产生", "实践来源于认识", "认识决定实践的发展"], "answer": 0, "explain": "实践是认识的来源，是认识发展的动力，是认识的目的，是检验真理的唯一标准。"}, {"id": "ch2-practice-knowledge-5", "section": "第二章 实践与认识的规律", "q": "认识的本质是", "options": ["主体在实践基础上对客体的能动反映", "主体对客体的直观照相", "客体在人脑中的完全再现", "主体的自由创造"], "answer": 0, "explain": "认识是主体在实践基础上对客体的能动反映，既有反映性又有能动性。"}, {"id": "ch2-practice-knowledge-6", "section": "第二章 实践与认识的规律", "q": "感性认识的高级形式是", "options": ["感觉", "知觉", "表象", "概念"], "answer": 2, "explain": "感性认识包括感觉、知觉、表象三种形式，其中表象是高级形式。"}, {"id": "ch2-practice-knowledge-7", "section": "第二章 实践与认识的规律", "q": "理性认识的基本形式是", "options": ["感觉、知觉、表象", "概念、判断、推理", "分析、综合、抽象", "假设、论证、结论"], "answer": 1, "explain": "理性认识包括概念、判断、推理三种基本形式，是认识的高级阶段。"}, {"id": "ch2-practice-knowledge-8", "section": "第二章 实践与认识的规律", "q": "理性认识依赖于感性认识，感性认识有待于上升到理性认识，这体现的是", "options": ["认识过程的第一次飞跃", "认识过程的第二次飞跃", "感性认识和理性认识的辩证关系", "实践和认识的循环"], "answer": 2, "explain": "感性认识是理性认识的基础，理性认识是感性认识的升华，二者辩证统一。"}, {"id": "ch2-practice-knowledge-9", "section": "第二章 实践与认识的规律", "q": "由认识到实践是认识过程的", "options": ["第一次能动的飞跃", "第二次能动的飞跃", "感性认识阶段", "理性认识阶段"], "answer": 1, "explain": "从实践到认识是第一次飞跃（感性→理性），从认识到实践是第二次飞跃，第二次飞跃更为重要。"}, {"id": "ch2-practice-knowledge-10", "section": "第二章 实践与认识的规律", "q": "真理的特性包括", "options": ["客观性、绝对性、相对性", "主观性、绝对性、相对性", "客观性、永恒性、普遍性", "阶级性、实践性、历史性"], "answer": 0, "explain": "真理具有客观性（内容客观）、绝对性（无条件性）和相对性（有条件性）。"}, {"id": "ch2-practice-knowledge-11", "section": "第二章 实践与认识的规律", "q": "真理的客观性主要表现为", "options": ["真理的形式是客观的", "真理的内容是客观的，检验真理的标准——实践也是客观的", "真理因人而异", "真理是一种主观认识形式"], "answer": 1, "explain": "真理客观性：内容客观、实践标准客观、真理一元性（对同一认识对象，真理只有一个）。"}, {"id": "ch2-practice-knowledge-12", "section": "第二章 实践与认识的规律", "q": "真理和谬误的关系是", "options": ["绝对对立，不能共存", "相互对立又相互转化", "完全等同", "谬误是真理的一部分"], "answer": 1, "explain": "真理与谬误在认识过程中对立，但二者在一定条件下可以相互转化。"}, {"id": "ch2-practice-knowledge-13", "section": "第二章 实践与认识的规律", "q": "实践之所以是检验真理的唯一标准，是因为", "options": ["实践具有普遍性", "实践具有直接现实性，能把主观认识同客观实际联系起来加以对照", "实践是主观的活动", "实践具有自觉能动性"], "answer": 1, "explain": "真理本性是主观符合客观，实践具有直接现实性，能把主观认识与客观实际联系起来对照。"}, {"id": "ch2-practice-knowledge-14", "section": "第二章 实践与认识的规律", "q": "价值的特性包括", "options": ["主体性、客观性、多维性、社会历史性", "主观性、客观性、多样性、永恒性", "主体性、绝对性、相对性、历史性", "客观性、普遍性、多样性、条件性"], "answer": 0, "explain": "价值（客体满足主体需要）的特性：主体性、客观性、多维性、社会历史性。"}, {"id": "ch2-practice-knowledge-15", "section": "第二章 实践与认识的规律", "q": "真理尺度和价值尺度的统一是", "options": ["绝对的统一", "具体的历史的统一", "无条件的统一", "二者互不相干"], "answer": 1, "explain": "坚持真理尺度和价值尺度的辩证统一，实现二者的统一是具体的、历史的。"}, {"id": "ch2-practice-knowledge-16", "section": "第二章 实践与认识的规律", "q": "在自由与必然的关系中，必然（客观规律）是", "options": ["自由的限度", "自由的前提和根据", "对自由的否定", "与自由无关"], "answer": 1, "explain": "自由是对必然的认识和对客观世界的改造；必然是自由的前提和根据。"}]}, {"title": "第三章 人类社会及其发展规律", "subtitle": "唯物史观 · 社会基本矛盾 · 人民群众", "questions": [{"id": "ch3-human-society-1", "section": "第三章 人类社会及其发展规律", "q": "社会存在是指", "options": ["社会的物质生活条件", "社会的精神生活", "社会的法律制度", "社会的意识形态"], "answer": 0, "explain": "社会存在是社会物质生活条件，包括自然地理环境、人口因素和物质生产方式。"}, {"id": "ch3-human-society-2", "section": "第三章 人类社会及其发展规律", "q": "在社会存在中，决定社会存在和发展的是", "options": ["自然地理环境", "人口因素", "物质生产方式", "科学技术"], "answer": 2, "explain": "地理环境和人口因素是社会存在和发展的必要条件，物质生产方式才是社会存在和发展的决定力量。"}, {"id": "ch3-human-society-3", "section": "第三章 人类社会及其发展规律", "q": "社会意识中反映社会存在的较低层次、感性的部分称为", "options": ["社会心理", "社会意识形式", "意识形态", "上层建筑"], "answer": 0, "explain": "社会意识分层次：社会心理是低层次、感性的；社会意识形式是高层次、理性的。"}, {"id": "ch3-human-society-4", "section": "第三章 人类社会及其发展规律", "q": "社会存在和社会意识的关系是", "options": ["社会意识决定社会存在", "社会存在决定社会意识，社会意识具有相对独立性", "二者互不相关", "社会意识与社会存在同时产生、同等重要"], "answer": 1, "explain": "社会存在决定社会意识；社会意识对社会存在有反作用，具有相对独立性。"}, {"id": "ch3-human-society-5", "section": "第三章 人类社会及其发展规律", "q": "在对待社会历史发展及其规律问题上，存在着两种根本对立的观点，即", "options": ["唯物史观和唯心史观", "辩证法和形而上学", "可知论和不可知论", "反映论和先验论"], "answer": 0, "explain": "社会历史观的基本问题是社会存在与社会意识的关系问题，分为唯物史观和唯心史观两大派别。"}, {"id": "ch3-human-society-6", "section": "第三章 人类社会及其发展规律", "q": "推动历史发展的根本动力是", "options": ["社会基本矛盾", "人民群众的愿望", "杰出人物的意志", "科学技术的进步"], "answer": 0, "explain": "社会基本矛盾（生产力和生产关系、经济基础和上层建筑的矛盾）是历史发展的根本动力。"}, {"id": "ch3-human-society-7", "section": "第三章 人类社会及其发展规律", "q": "生产力中起主导作用的要素是", "options": ["劳动资料", "劳动对象", "劳动者", "科学技术"], "answer": 2, "explain": "生产力要素：劳动资料（其中生产工具是衡量生产力水平的重要标志）、劳动对象、劳动者；劳动者起主导作用。"}, {"id": "ch3-human-society-8", "section": "第三章 人类社会及其发展规律", "q": "生产关系中最基本的、决定其他关系的是", "options": ["生产资料所有制关系", "人们在生产中的地位和交换关系", "产品分配关系", "消费关系"], "answer": 0, "explain": "生产关系包括生产资料所有制（最基本、起决定作用）、生产中地位与交换关系、产品分配关系。"}, {"id": "ch3-human-society-9", "section": "第三章 人类社会及其发展规律", "q": "经济基础是指", "options": ["一定社会中占支配地位的生产关系的总和", "全部社会关系的总和", "社会生产力", "生产资料的总和"], "answer": 0, "explain": "经济基础是社会中占支配地位的生产关系的总和，是区分社会形态的根据。"}, {"id": "ch3-human-society-10", "section": "第三章 人类社会及其发展规律", "q": "上层建筑的核心是", "options": ["意识形态", "国家政权", "法律", "军队"], "answer": 1, "explain": "上层建筑分观念上层建筑（意识形态）和政治上层建筑（政治法律制度及设施）；国家政权是政治上层建筑的核心。"}, {"id": "ch3-human-society-11", "section": "第三章 人类社会及其发展规律", "q": "国家的本质是", "options": ["调和阶级矛盾的机构", "阶级矛盾不可调和的产物，是阶级统治的工具", "管理社会公共事务的组织", "全体社会成员的代表"], "answer": 1, "explain": "国家是阶级矛盾不可调和的产物和表现，本质上是阶级统治的工具。"}, {"id": "ch3-human-society-12", "section": "第三章 人类社会及其发展规律", "q": "国体和政体的关系是", "options": ["政体决定国体", "国体决定政体，政体为国体服务", "二者互不相关", "国体是政体的表现形式"], "answer": 1, "explain": "国体（国家的阶级本质）决定政体（政权组织形式），政体为国体服务。"}, {"id": "ch3-human-society-13", "section": "第三章 人类社会及其发展规律", "q": "阶级斗争的根源是", "options": ["人们的思想观念不同", "社会经济关系的冲突", "民族差异", "地理环境的差别"], "answer": 1, "explain": "阶级斗争根源于社会经济关系的冲突，是阶级社会发展的直接动力。"}, {"id": "ch3-human-society-14", "section": "第三章 人类社会及其发展规律", "q": "阶级斗争的最高形式是", "options": ["社会改革", "社会革命", "科技革命", "议会斗争"], "answer": 1, "explain": "社会革命是阶级斗争的最高形式；改革是社会发展中的自我调整和完善。"}, {"id": "ch3-human-society-15", "section": "第三章 人类社会及其发展规律", "q": "人民群众是指", "options": ["从质上说，一切对社会发展起推动作用的人；从量上说，社会人口中的绝大多数", "所有的劳动者", "历史上的英雄人物", "被剥削阶级"], "answer": 0, "explain": "人民群众从质上说是对社会历史起推动作用的人，从量上说是社会人口的绝大多数。"}, {"id": "ch3-human-society-16", "section": "第三章 人类社会及其发展规律", "q": "党的群众路线的核心内容是", "options": ["一切为了群众，一切依靠群众；从群众中来，到群众中去", "全心全意为人民服务", "实事求是", "自力更生，艰苦奋斗"], "answer": 0, "explain": "群众路线：一切为了群众，一切依靠群众；从群众中来，到群众中去。"}, {"id": "ch3-human-society-17", "section": "第三章 人类社会及其发展规律", "q": "与英雄史观相对立，认为人民群众是历史创造者的观点属于", "options": ["英雄史观", "群众史观", "唯心史观", "形而上学史观"], "answer": 1, "explain": "人民群众是历史的创造者（物质财富、精神财富的创造者，社会变革的决定力量），属于群众史观。"}]}, {"title": "第四章 资本主义的本质及其发展规律", "subtitle": "商品与价值规律 · 剩余价值 · 资本积累", "questions": [{"id": "ch4-capitalism-1", "section": "第四章 资本主义的本质及其发展规律", "q": "商品经济产生的条件是", "options": ["社会分工和生产资料、劳动产品属于不同所有者", "剩余产品的出现", "私有制的确立", "货币的产生"], "answer": 0, "explain": "商品经济产生和存在的条件：一是社会分工；二是生产资料和劳动产品属于不同的所有者。"}, {"id": "ch4-capitalism-2", "section": "第四章 资本主义的本质及其发展规律", "q": "商品是用来交换的劳动产品，它的二因素是", "options": ["使用价值和价值", "具体劳动和抽象劳动", "私人劳动和社会劳动", "价值和交换价值"], "answer": 0, "explain": "商品二因素：使用价值（商品能满足人们某种需要的属性，自然属性）和价值（凝结在商品中的无差别的一般人类劳动，社会属性）。"}, {"id": "ch4-capitalism-3", "section": "第四章 资本主义的本质及其发展规律", "q": "商品的使用价值是指", "options": ["凝结在商品中的一般人类劳动", "商品能满足人们某种需要的属性", "商品交换的比例", "商品的价格"], "answer": 1, "explain": "使用价值是商品的自然属性，是价值的物质承担者。"}, {"id": "ch4-capitalism-4", "section": "第四章 资本主义的本质及其发展规律", "q": "商品价值的源泉是", "options": ["具体劳动", "抽象劳动", "生产资料", "使用价值"], "answer": 1, "explain": "商品二因素由劳动二重性决定：具体劳动创造使用价值（自然属性），抽象劳动形成价值（社会属性）。"}, {"id": "ch4-capitalism-5", "section": "第四章 资本主义的本质及其发展规律", "q": "商品的价值量由什么决定", "options": ["个别劳动时间", "社会必要劳动时间", "供求关系", "劳动生产率"], "answer": 1, "explain": "商品的价值量由生产该商品的社会必要劳动时间决定，与其成正比。"}, {"id": "ch4-capitalism-6", "section": "第四章 资本主义的本质及其发展规律", "q": "货币的本质是", "options": ["一般等价物", "固定充当一般等价物的商品", "商品交换的媒介", "财富的象征"], "answer": 1, "explain": "货币是固定充当一般等价物的商品，体现商品生产者之间的社会关系。"}, {"id": "ch4-capitalism-7", "section": "第四章 资本主义的本质及其发展规律", "q": "货币的两种最基本职能是", "options": ["价值尺度和流通手段", "贮藏手段和支付手段", "价值尺度和世界货币", "流通手段和支付手段"], "answer": 0, "explain": "货币职能：价值尺度、流通手段（最基本）、贮藏手段、支付手段、世界货币。"}, {"id": "ch4-capitalism-8", "section": "第四章 资本主义的本质及其发展规律", "q": "价值规律的基本内容和要求是", "options": ["商品的价值量由社会必要劳动时间决定，商品按等价交换", "商品按个别劳动时间交换", "价格永远等于价值", "供求决定价格"], "answer": 0, "explain": "价值规律：价值量由社会必要劳动时间决定，商品交换以价值量为基础实行等价交换；价格围绕价值上下波动是其表现形式。"}, {"id": "ch4-capitalism-9", "section": "第四章 资本主义的本质及其发展规律", "q": "商品经济的基本矛盾是", "options": ["使用价值和价值的矛盾", "具体劳动和抽象劳动的矛盾", "私人劳动和社会劳动的矛盾", "生产力和生产关系的矛盾"], "answer": 2, "explain": "私人劳动和社会劳动的矛盾是商品经济的基本矛盾，在资本主义社会发展为生产社会化与私有制的矛盾。"}, {"id": "ch4-capitalism-10", "section": "第四章 资本主义的本质及其发展规律", "q": "资本总公式是", "options": ["W—G—W", "G—W—G'", "G—G'", "W—W"], "answer": 1, "explain": "资本总公式 G—W—G'（为卖而买，货币增殖）；W—G—W 是简单商品流通公式。"}, {"id": "ch4-capitalism-11", "section": "第四章 资本主义的本质及其发展规律", "q": "劳动力成为商品是货币转化为资本的前提，劳动力成为商品的条件是", "options": ["劳动者有人身自由，且除劳动力外一无所有", "劳动者拥有生产资料", "劳动者自愿为资本家工作", "劳动力成为使用价值的源泉"], "answer": 0, "explain": "劳动力成为商品的条件：一是劳动者有人身自由（法律上的自由人）；二是劳动者丧失生产资料，除劳动力外一无所有。"}, {"id": "ch4-capitalism-12", "section": "第四章 资本主义的本质及其发展规律", "q": "劳动力商品使用价值的特殊性在于", "options": ["能创造大于自身价值的价值（价值的源泉）", "能消费生产资料", "具有自然属性", "能够保存价值"], "answer": 0, "explain": "劳动力使用价值是价值的源泉，能创造比自身价值更大的价值——剩余价值。"}, {"id": "ch4-capitalism-13", "section": "第四章 资本主义的本质及其发展规律", "q": "资本的本质是", "options": ["生产资料和货币", "能带来剩余价值的价值，体现资本家剥削雇佣工人的关系", "机器设备", "商品和货币的流通"], "answer": 1, "explain": "资本不是物，而是能带来剩余价值的价值，体现资本家与雇佣工人之间的剥削关系。"}, {"id": "ch4-capitalism-14", "section": "第四章 资本主义的本质及其发展规律", "q": "区分不变资本和可变资本的依据是", "options": ["在剩余价值生产中的不同作用", "价值转移方式不同", "周转速度不同", "物质形态不同"], "answer": 0, "explain": "不变资本 c（购买生产资料，只转移价值不增殖）和可变资本 v（购买劳动力，能创造剩余价值）是按在剩余价值生产中的作用划分的。"}, {"id": "ch4-capitalism-15", "section": "第四章 资本主义的本质及其发展规律", "q": "剩余价值率表示的是", "options": ["资本家对工人的剥削程度", "资本增殖的程度", "利润率", "资本有机构成"], "answer": 0, "explain": "剩余价值率 m'=m/v，即剩余劳动与必要劳动之比，表示剥削程度；利润率低于剩余价值率。"}, {"id": "ch4-capitalism-16", "section": "第四章 资本主义的本质及其发展规律", "q": "绝对剩余价值生产是指", "options": ["通过延长工作日、增加劳动时间生产的剩余价值", "通过提高劳动生产率缩短必要劳动时间生产的剩余价值", "通过降低工资生产的剩余价值", "通过改进技术生产的剩余价值"], "answer": 0, "explain": "绝对剩余价值：延长工作日、增加剩余劳动时间；相对剩余价值：提高劳动生产率缩短必要劳动时间。"}, {"id": "ch4-capitalism-17", "section": "第四章 资本主义的本质及其发展规律", "q": "相对剩余价值生产的关键途径是", "options": ["延长工作时间", "提高社会劳动生产率", "降低劳动力价值", "增加工人数量"], "answer": 1, "explain": "相对剩余价值是通过提高社会劳动生产率、缩短必要劳动时间而生产的剩余价值。"}, {"id": "ch4-capitalism-18", "section": "第四章 资本主义的本质及其发展规律", "q": "资本积累是指", "options": ["剩余价值转化为资本", "资本家省吃俭用", "货币转化为资本", "生产资料积累"], "answer": 0, "explain": "资本积累即剩余价值的资本化，是扩大再生产的重要源泉。"}, {"id": "ch4-capitalism-19", "section": "第四章 资本主义的本质及其发展规律", "q": "资本主义的基本矛盾是", "options": ["生产社会化和生产资料资本主义私人占有之间的矛盾", "无产阶级和资产阶级的矛盾", "生产和消费的矛盾", "个别企业有组织性和整个社会无政府状态的矛盾"], "answer": 0, "explain": "资本主义基本矛盾：生产社会化与生产资料资本主义私人占有之间的矛盾，是资本主义一切矛盾的总根源。"}]}];
+const LS_WRONG = "mayuan_wrong_v2";
+let state = null;
+const $ = id => document.getElementById(id);
+const now = () => Date.now();
+
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+/* ---- 错题集存储 v2: [{id, count, last}] ---- */
+function wrongBook(){ try{ const r=JSON.parse(localStorage.getItem(LS_WRONG)||"[]"); return Array.isArray(r)? r : []; }catch(e){ return []; } }
+function saveBook(b){ localStorage.setItem(LS_WRONG, JSON.stringify(b)); }
+function addWrong(id){ const b=wrongBook(); const it=b.find(x=>x.id===id);
+  if(it){ it.count++; it.last=now(); } else { b.push({id, count:1, last:now()}); }
+  saveBook(b); }
+function removeWrong(id){ saveBook(wrongBook().filter(x=>x.id!==id)); }
+function clearWrongBook(){ saveBook([]); }
+function wrongIds(){ return wrongBook().map(x=>x.id); }
+function qById(id){ for(const c of BANK) for(const q of c.questions) if(q.id===id) return {q, chapter:c.title}; return null; }
+
+function show(v){ ["home","quiz","result","wrongbook"].forEach(id=> $(id+"View").classList.toggle("active", id===v)); if(v!=="quiz") window.scrollTo(0,0); }
+
+function renderHome(){
+  const g=$("chGrid"); g.innerHTML="";
+  BANK.forEach((c,i)=>{ const d=document.createElement("div"); d.className="ch-card";
+    d.innerHTML=`<div class="name">${c.title}</div><div class="desc">${c.subtitle}</div><span class="count">${c.questions.length} 题</span>`;
+    d.onclick=()=>startChapters([i], false); g.appendChild(d); });
+  const wb=wrongBook();
+  $("wbCount").textContent = wb.length ? `${wb.length} 道` : "暂无错题";
+  $("wbCard").classList.toggle("empty", !wb.length);
+}
+
+function startChapters(chapIdxs, wrongOnly){
+  let qs=[];
+  if(wrongOnly){
+    const set=new Set(wrongIds());
+    BANK.forEach((c,ci)=>{ if(chapIdxs.includes(ci)) c.questions.forEach(q=>{ if(set.has(q.id)) qs.push(q); }); });
+    if(!qs.length){ alert("当前章节没有错题记录"); return; }
+    startQs(qs, `错题重练 · ${qs.length} 题`);
+  } else {
+    chapIdxs.forEach(ci=>{ qs=qs.concat(BANK[ci].questions); });
+    startQs(qs, `章节：${chapIdxs.map(ci=>BANK[ci].title).join("、")} · ${qs.length} 题`);
+  }
+}
+function startQs(qs, meta){
+  state={ qs:shuffle(qs), idx:0, right:0, wrong:[], meta };
+  $("quizMeta").innerHTML = meta;
+  show("quiz"); renderQ();
+}
+function startAll(){ startChapters(BANK.map((c,i)=>i), false); }
+function startWrong(){ startChapters(BANK.map((c,i)=>i), true); }
+function startOne(id){ const rec=qById(id); if(!rec) return; startQs([rec.q], `错题重练 · ${rec.chapter} · 单题`); }
+function again(){ startAll(); }
+
+function renderQ(){
+  const q=state.qs[state.idx], n=state.idx+1, total=state.qs.length;
+  $("progressBar").style.width = (n/total*100)+"%";
+  $("counter").textContent = `第 ${n} / ${total} 题`;
+  $("scoreNow").textContent = `答对 ${state.right} / ${n-1}`;
+  $("qTag").textContent = q.section;
+  $("qStem").textContent = `${n}. ${q.q}`;
+  const box=$("opts"); box.innerHTML="";
+  q.options.forEach((op,oi)=>{ const b=document.createElement("button"); b.className="opt";
+    b.innerHTML=`<span class="k">${"ABCD"[oi]}</span><span>${op}</span>`;
+    b.onclick=()=>selectOpt(oi); box.appendChild(b); });
+  $("fb").className="fb"; $("fb").innerHTML="";
+  $("submitBtn").disabled=false; $("submitBtn").textContent="提交答案"; $("submitBtn").style.display="";
+  $("nextBtn").style.display="none"; state.sel=-1; state.done=false;
+}
+function selectOpt(i){ if(state.done) return; state.sel=i;
+  [...$("opts").children].forEach((el,oi)=> el.classList.toggle("sel", oi===i)); }
+
+function submit(){
+  if(state.sel<0){ alert("请先选择一个答案"); return; }
+  const q=state.qs[state.idx], ok = state.sel===q.answer;
+  if(ok){ state.right++; removeWrong(q.id); }   /* 答对 → 自动移出错题集 */
+  else { state.wrong.push({q, sel:state.sel}); addWrong(q.id); }
+  [...$("opts").children].forEach((el,oi)=>{ el.classList.add("lock");
+    if(oi===q.answer) el.classList.add("ok"); else if(oi===state.sel) el.classList.add("no"); });
+  const fb=$("fb"); fb.className="fb show "+(ok?"ok":"bad");
+  fb.innerHTML = ok ? `<div class="hd">✅ 回答正确</div><div class="ex">${q.explain}</div>`
+    : `<div class="hd">❌ 回答错误，正确答案是 ${"ABCD"[q.answer]}</div><div class="ex">${q.explain}</div>`;
+  $("scoreNow").textContent = `答对 ${state.right} / ${state.idx+1}`;
+  $("submitBtn").style.display="none"; $("nextBtn").style.display=""; state.done=true;
+}
+function next(){ state.idx++; if(state.idx>=state.qs.length){ finish(); return; } renderQ(); }
+
+function finish(){
+  const total=state.qs.length, right=state.right, wrong=state.wrong;
+  const pct = Math.round(right/total*100);
+  const c=2*Math.PI*54;
+  $("ringFg").style.strokeDasharray = `${c*pct/100} ${c}`;
+  $("ringVal").innerHTML = `<b>${pct}%</b><span>${right} / ${total}</span>`;
+  $("resScore").textContent = `答对 ${right} 题 · 答错 ${total-right} 题`;
+  const advice = pct<60 ? "正确率低于 60%：建议先重读对应章节笔记，再回来挑战"
+    : pct<80 ? "正确率 60%–80%：基础不错，推荐“错题集”巩固薄弱点"
+    : "正确率 80% 以上：掌握得很好！可挑战全章混合模式";
+  $("resAdvice").textContent = advice;
+  const wl=$("wrongList");
+  if(wrong.length){ wl.style.display="";
+    wl.querySelector("h3").textContent=`本轮错题回顾（${wrong.length} 道）`;
+    const box=$("wrongItems"); box.innerHTML="";
+    wrong.forEach(w=>{ const d=document.createElement("div"); d.className="w-item";
+      d.innerHTML=`<div class="qq">${w.q.q}</div>
+        <div class="mm">你的答案：<span class="y">${"ABCD"[w.sel]}. ${w.q.options[w.sel]}</span><br>
+        正确答案：<span class="n">${"ABCD"[w.q.answer]}. ${w.q.options[w.q.answer]}</span><br>${w.q.explain}</div>`;
+      box.appendChild(d); });
+  } else wl.style.display="none";
+  show("result"); window.scrollTo(0,0);
+}
+
+/* ---- 错题集视图 ---- */
+function fmtTime(t){ const d=new Date(t); const p=n=>String(n).padStart(2,"0");
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; }
+
+function renderWrongBook(){
+  const wb = wrongBook().sort((a,b)=>b.last-a.last);
+  const box=$("wbItems"); box.innerHTML="";
+  $("wbEmpty").style.display = wb.length ? "none" : "block";
+  $("wbSummary").textContent = `共 ${wb.length} 道错题（按最近答错时间排序）`;
+  if(!wb.length) return;
+  const groups={};
+  wb.forEach(r=>{ const rec=qById(r.id); if(!rec) return;
+    (groups[rec.chapter]=groups[rec.chapter]||[]).push({...r, q:rec.q}); });
+  Object.entries(groups).forEach(([ch,items])=>{
+    const h=document.createElement("h4"); h.className="wb-ch"; h.textContent=`${ch} · ${items.length} 题`; box.appendChild(h);
+    items.forEach(it=>{
+      const d=document.createElement("div"); d.className="w-item";
+      d.innerHTML=`<div class="qq">${it.q.q}</div>
+        <div class="mm">答错 ${it.count} 次 · ${fmtTime(it.last)}</div>
+        <div class="mm">正确答案：<span class="n">${"ABCD"[it.q.answer]}. ${it.q.options[it.q.answer]}</span></div>
+        <div class="ex" style="display:none">${it.q.explain}</div>
+        <div class="wb-acts">
+          <button class="btn btn-mini" onclick="toggleEx(this)">解析</button>
+          <button class="btn btn-mini" onclick="startOne('${it.q.id}')">重练本题</button>
+          <button class="btn btn-mini danger" onclick="dropWrong('${it.q.id}')">移出</button>
+        </div>`;
+      box.appendChild(d);
+    });
+  });
+}
+function toggleEx(btn){ const ex=btn.parentElement.previousElementSibling;
+  ex.style.display = ex.style.display==="none" ? "block" : "none";
+  btn.textContent = ex.style.display==="none" ? "解析" : "收起"; }
+function dropWrong(id){ removeWrong(id); renderWrongBook(); }
+function clearAllWrong(){ if(confirm("确定清空全部错题记录？")){ clearWrongBook(); renderWrongBook(); } }
+function showWrongBook(){ renderWrongBook(); show("wrongbook"); }
+function goHome(){ renderHome(); show("home"); }
+
+renderHome();
+
+</script>
+</body>
+</html>
