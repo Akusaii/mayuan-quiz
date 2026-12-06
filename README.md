@@ -105,6 +105,8 @@ python tools/build_quiz.py --data 题库目录 --out site.html --title "课程�
 
 **配套 AI Agent skill**（[`skill/quiz-site-generator/`](skill/quiz-site-generator/)）：把它装进你的 AI 助手（放到 `~/.agents/skills/` 即可），之后只需丢给它一份课件 PDF/PPT，它就会自动提取知识点、按章节出题并生成刷题网站，全程不用写代码——本项目就是这么产生的。
 
+📦 想直接安装？下载 [`quiz-site-generator.skill`](quiz-site-generator.skill) 放入 `~/.agents/skills/` 即可。
+
 ## 📖 题库来源
 
 题目依据《笔记3-知识点总结-23级》（马克思主义基本原理复习笔记）前四章知识点整理，仅用于学习复习。若内容有误，欢迎提交 Issue 或 PR 指正。
